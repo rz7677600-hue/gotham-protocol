@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Night Calls</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Special+Elite&display=swap');
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            color: #d1d1d1;
+            font-family: 'Oswald', sans-serif;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        .active { 
+            display: flex; 
+            opacity: 1;
+        }
+
+        .bat-logo {
+            width: 120px;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 8px #444);
+        }
+
+        h1 { font-size: 3rem; letter-spacing: 5px; color: #fff; margin: 10px 0; }
+        
+        .btn {
+            background: transparent;
+            border: 1px solid #444;
+            color: #888;
+            padding: 12px 35px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            border-color: #fff;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+
+        .bat-wish { font-size: clamp(3rem, 10vw, 6rem); line-height: 0.85; margin: 0; color: #fff;}
+        
+        .final-message {
+            font-family: 'Special Elite', monospace;
+            max-width: 500px;
+            line-height: 1.8;
+            color: #aaa;
+            font-size: 1.1rem;
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .sub-text { font-family: 'Special Elite', monospace; color: #555; font-size: 0.8rem; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <!-- PAGE 1 -->
+    <div id="page1" class="container active">
+        <img src="bat.jpg" class="bat-logo" alt="Batman">
+        <h1>GOTHAM INVITATION</h1>
+        <p class="sub-text">The Night Calls</p>
+        <button class="btn" onclick="nextPage(2)">ENTER</button>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div id="page2" class="container">
+        <h2 class="bat-wish">HAPPY<br>BIRTHDAY.</h2>
+        <p class="sub-text">To the person who actually gets the aesthetic 😇🥳.</p>
+        <button class="btn" onclick="nextPage(3)">Next</button>
+    </div>
+
+    <!-- PAGE 3: FINAL MESSAGE -->
+    <div id="page3" class="container">
+        <p class="final-message">
+            I know your mind doesn’t always give you a break, especially at night, but I hope today feels peaceful. You’re incredibly talented with what you create—and for what it’s worth, you never need to hide behind a hat but i do behind a mask cuz i am Batman haha and yeah 
+            Happy Birthday.
+        </p>
+        
+        <div style="margin-top: 30px;">
+            <!-- Black Redaction Strikethrough -->
+            <h3 style="color: #fff; letter-spacing: 4px; margin-bottom: 5px; font-size: 1.5rem;">
+                FROM <del style="text-decoration: line-through; text-decoration-color: #000; text-decoration-thickness: 1.2em; background-color: #000; color: #000;">SRI</del><span style="border-left: 2px solid #555; margin-left: 5px; animation: blink 0.8s infinite;"></span>
+            </h3>
+            
+            <!-- The Batman Signature -->
+            <p style="color: #666; font-family: 'Special Elite', monospace; letter-spacing: 1px; font-size: 0.9rem; text-transform: uppercase;">
+                — From BATMAN.
+            </p>
+        </div>
+
+        <p class="sub-text"> Iter. Finis. Vale.</p>
+    </div>
+
+    <script>
+        // THIS IS THE PART YOU WERE MISSING
+        function nextPage(pageNumber) {
+            const current = document.querySelector('.container.active');
+            current.style.opacity = '0';
+            
+            setTimeout(() => {
+                current.classList.remove('active');
+                const next = document.getElementById('page' + pageNumber);
+                next.classList.add('active');
+                // Small timeout to allow display:flex to trigger before fading in
+                setTimeout(() => {
+                    next.style.opacity = '1';
+                }, 50);
+            }, 800);
+        }
+
+        // Gotham Rain Effect
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let w, h, particles = [];
+
+        function init() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+            particles = Array.from({length: 100}, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                v: Math.random() * 12 + 8
+            }));
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, w, h);
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            ctx.lineWidth = 1;
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(p.x, p.y + 15);
+                ctx.stroke();
+                p.y += p.v;
+                if (p.y > h) p.y = -20;
+            });
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', init);
+        init();
+        draw();
+    </script>
+</body>
+</html>
